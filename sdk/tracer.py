@@ -1,5 +1,14 @@
 import time
+import requests
 
+SERVER_URL = "http://127.0.0.1:8000/traces"
+
+
+def send_trace(trace):
+    try:
+        requests.post(SERVER_URL, json=trace, timeout=2)
+    except requests.exceptions.RequestException:
+        print("[watch] could not send trace, continuing")
 
 def watch(func):
     def wrapper(question):
@@ -14,6 +23,6 @@ def watch(func):
             "tokens_in": response.usage.prompt_tokens,
             "tokens_out": response.usage.completion_tokens,
         }
-        print(trace)
+        send_trace(trace)
         return response
     return wrapper
