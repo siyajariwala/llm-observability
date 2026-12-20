@@ -5,9 +5,9 @@ latency, token usage) so teams can see how their AI features perform in producti
 
 > **Status: early development.** Working end to end: an SDK decorator records
 > each LLM call (prompt, response, model, latency, token usage), sends it to a
-> FastAPI server, and the server stores it in PostgreSQL. Not built yet: cost
-> calculation, hallucination checks, background queue, dashboard.
-
+> FastAPI server, and the server stores it in PostgreSQL. Covered by automated
+> tests. Not built yet: cost calculation, hallucination checks, background
+> queue, dashboard.
 
 ## The problem
 Teams ship LLM features but can't see what happens after launch: slow
@@ -15,22 +15,58 @@ responses, surprise costs, and answers that may be made up. This project is
 a small version of tools like Langfuse and LangSmith, built to learn how
 they work inside.
 
-## Planned architecture
-SDK -> FastAPI ingestion API -> PostgreSQL
-(later: Redis queue + worker for cost and hallucination checks, dashboard)
+## Architecture
+Working now:
+
+```
+your app + @watch  ->  FastAPI server  ->  PostgreSQL
+```
+
+Planned: Redis queue + worker (cost and hallucination checks), dashboard.
 
 ## Run it
-Requires Python 3.9+, PostgreSQL, and a Groq API key.
+Requires Python 3.9+, a running PostgreSQL, and a Groq API key.
 
-1. Create the database: `createdb llm_observability`
+1. Create the database:
+   ```
+   createdb llm_observability
+   ```
 2. Create a virtual environment and install dependencies:
-   python3 -m venv venv && source venv/bin/activate
+   ```
+   python3 -m venv venv
+   source venv/bin/activate
    pip install -r requirements.txt
+   ```
 3. Create a `.env` file in the project root:
+   ```
    GROQ_API_KEY=your_key_here
-4. Start the server: `uvicorn server.main:app --reload`
-5. In a second terminal, run the test chatbot: `python3 sdk/chatbot.py`
+   ```
+4. Start the server:
+   ```
+   uvicorn server.main:app --reload
+   ```
+5. In a second terminal (with the venv active), run the test chatbot:
+   ```
+   python3 sdk/chatbot.py
+   ```
 6. View stored traces at http://127.0.0.1:8000/traces
-   
-## Design decisions
-See [DECISIONS.md](DECISIONS.md) (coming soon).
+
+## Tests
+```
+createdb llm_observability_test
+pytest
+```
+
+Covered: the server accepts valid traces and rejects invalid ones (missing
+fields, wrong types); the `watch` decorator builds the right trace and returns
+the original response untouched; the SDK doesn't crash when the server is down.
+Server tests use a separate database so real traces are never touched.
+
+Not covered: real Groq calls, slow (not just dead) servers, and concurrent requests.
+
+## Known limitations
+- The server opens a new database connection per request (no connection pool yet).
+- The SDK sends each trace synchronously, so a slow server can slow the host app
+  (up to a 2 second timeout).
+- `watch` currently expects Groq-shaped responses and functions with a single
+  `question` argument.
