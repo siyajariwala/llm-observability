@@ -3,6 +3,7 @@ from pydantic import BaseModel
 import os
 import psycopg
 from psycopg.rows import dict_row
+from server.pricing import compute_cost
 
 DATABASE_URL = os.getenv("DATABASE_URL", "dbname=llm_observability")
 app = FastAPI()
@@ -32,20 +33,25 @@ def init_db():
                 tokens_out INTEGER NOT NULL
             )
         """)
+        # Add the cost_usd column if it doesn't exist
+        conn.execute(
+            "ALTER TABLE traces ADD COLUMN IF NOT EXISTS cost_usd DOUBLE PRECISION"
+        )
 
 
 init_db()
 
 @app.post("/traces")
 def receive_trace(trace: Trace):
+    cost = compute_cost(trace.model, trace.tokens_in, trace.tokens_out)
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute(
             """
-            INSERT INTO traces (prompt, response, model, latency_s, tokens_in, tokens_out)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            INSERT INTO traces (prompt, response, model, latency_s, tokens_in, tokens_out, cost_usd)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """,
             (trace.prompt, trace.response, trace.model,
-             trace.latency_s, trace.tokens_in, trace.tokens_out),
+             trace.latency_s, trace.tokens_in, trace.tokens_out, cost),
         )
     return {"status": "saved"}
 
