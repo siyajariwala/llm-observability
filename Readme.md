@@ -5,9 +5,9 @@ latency, token usage) so teams can see how their AI features perform in producti
 
 > **Status: early development.** Working end to end: an SDK decorator records
 > each LLM call (prompt, response, model, latency, token usage), sends it to a
-> FastAPI server, and the server stores it in PostgreSQL. Covered by automated
-> tests. Not built yet: cost calculation, hallucination checks, background
-> queue, dashboard.
+> FastAPI server, and the server calculates the cost and stores everything in
+> PostgreSQL. Covered by automated tests. Not built yet: hallucination checks,
+> background queue, dashboard.
 
 ## The problem
 Teams ship LLM features but can't see what happens after launch: slow
@@ -22,7 +22,7 @@ Working now:
 your app + @watch  ->  FastAPI server  ->  PostgreSQL
 ```
 
-Planned: Redis queue + worker (cost and hallucination checks), dashboard.
+Planned: Redis queue + worker (hallucination checks), dashboard.
 
 ## Run it
 Requires Python 3.9+, a running PostgreSQL, and a Groq API key.
@@ -60,7 +60,7 @@ pytest
 Covered: the server accepts valid traces and rejects invalid ones (missing
 fields, wrong types); the `watch` decorator builds the right trace and returns
 the original response untouched; the SDK doesn't crash when the server is down.
-Server tests use a separate database so real traces are never touched.
+Server tests use a separate database so real traces are never touched; cost is calculated correctly for known models, and left empty (not guessed) for unknown ones.
 
 Not covered: real Groq calls, slow (not just dead) servers, and concurrent requests.
 
@@ -70,3 +70,5 @@ Not covered: real Groq calls, slow (not just dead) servers, and concurrent reque
   (up to a 2 second timeout).
 - `watch` currently expects Groq-shaped responses and functions with a single
   `question` argument.
+- Prices are hardcoded in `server/pricing.py`, so a price change means editing
+  the file. Old traces keep the cost from when they were saved.
