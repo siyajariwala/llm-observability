@@ -70,8 +70,8 @@ cost is calculated correctly for known models and left empty (not guessed) for
 unknown ones. Server tests use a separate database so real traces are never
 touched.
 
-Not covered: the worker, the answer checker (it makes real Groq calls), slow
-(not just dead) servers, and concurrent requests.
+Not covered: real Groq calls from the checker, slow (not just dead) servers, and concurrent requests.
+
 
 ## Known limitations
 - The server opens a new database connection per request (no connection pool yet).
