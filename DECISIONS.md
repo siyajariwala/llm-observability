@@ -41,7 +41,9 @@ means generalizing it.
 is down, the SDK prints a warning and the app carries on. This is covered by a test.
 
 **Tradeoffs.** Sending is still synchronous, so a slow (not dead) server can add up
-to 2 seconds to a call. A background thread or queue in the SDK would fix that.
+to 2 seconds to a call. A background thread or queue in the SDK would fix that.The trace-building step inside `watch` is not wrapped in error handling yet, so a
+provider response with no usage data would raise in the host app. Fixing it means
+a small try/except around that step.
 
 ## 4. Cost is calculated in the server at ingest, from a price table
 
