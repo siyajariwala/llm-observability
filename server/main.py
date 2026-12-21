@@ -5,10 +5,14 @@ import psycopg
 from psycopg.rows import dict_row
 from server.pricing import compute_cost
 from typing import Optional
+import redis
 
 DATABASE_URL = os.getenv("DATABASE_URL", "dbname=llm_observability")
 app = FastAPI()
-
+# Redis connection
+redis_client = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+# Redis queue name for checking jobs
+CHECK_QUEUE = "check_jobs"
 
 
 class Trace(BaseModel):
@@ -43,6 +47,13 @@ def init_db():
         conn.execute(
             "ALTER TABLE traces ADD COLUMN IF NOT EXISTS context TEXT"
         )
+        # Add the check_verdict and check_reason columns if they don't exist
+        conn.execute(
+            "ALTER TABLE traces ADD COLUMN IF NOT EXISTS check_verdict TEXT"
+        )
+        conn.execute(
+            "ALTER TABLE traces ADD COLUMN IF NOT EXISTS check_reason TEXT"
+        )
 
 
 init_db()
@@ -51,15 +62,23 @@ init_db()
 def receive_trace(trace: Trace):
     cost = compute_cost(trace.model, trace.tokens_in, trace.tokens_out)
     with psycopg.connect(DATABASE_URL) as conn:
-        conn.execute(
+        row = conn.execute(
             """
             INSERT INTO traces (prompt, context, response, model, latency_s, tokens_in, tokens_out, cost_usd)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (trace.prompt, trace.context, trace.response, trace.model,
              trace.latency_s, trace.tokens_in, trace.tokens_out, cost),
-        )
-    return {"status": "saved"}
+        ).fetchone()
+        trace_id = row[0]
+         # Only traces with a source document can be checked
+    if trace.context:
+        try:
+            redis_client.rpush(CHECK_QUEUE, trace_id)
+        except redis.exceptions.RedisError:
+            pass  # trace is already saved; a missed check is better than a lost trace
+    return {"status": "saved", "id": trace_id}
 
 
 @app.get("/traces")
