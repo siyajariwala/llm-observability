@@ -4,10 +4,12 @@ A lightweight tool that records what an LLM app is doing (prompts, responses,
 latency, token usage) so teams can see how their AI features perform in production.
 
 > **Status: early development.** Working end to end: an SDK decorator records
-> each LLM call (prompt, response, model, latency, token usage), sends it to a
-> FastAPI server, and the server calculates the cost and stores everything in
-> PostgreSQL. Covered by automated tests. Not built yet: hallucination checks,
-> background queue, dashboard.
+> each LLM call (prompt, source document, response, model, latency, token
+> usage), sends it to a FastAPI server, and the server calculates the cost and
+> stores everything in PostgreSQL. Covered by automated tests. In progress: an
+> LLM-as-judge checker (`server/checker.py`) that tests whether an answer is
+> supported by its source document; it works as a standalone function but isn't
+> run on traces automatically yet. Not built yet: background queue, dashboard.
 
 ## The problem
 Teams ship LLM features but can't see what happens after launch: slow
@@ -72,3 +74,6 @@ Not covered: real Groq calls, slow (not just dead) servers, and concurrent reque
   `question` argument.
 - Prices are hardcoded in `server/pricing.py`, so a price change means editing
   the file. Old traces keep the cost from when they were saved.
+- The answer checker uses the same model as the test chatbot as its judge, was
+  tried on only a few hand-written examples, and can give different verdicts on
+  different runs.
