@@ -75,3 +75,20 @@ it may share its blind spots. It was tried on only a few hand-written examples
 (correct answer, wrong number, invented extra detail) and can vary between runs.
 A failed check is dropped with no retry. If the worker is off, traces wait
 unchecked. Redis holds jobs in memory, so a Redis crash loses queued jobs.
+
+## 6. Run everything in Docker Compose, on one EC2 instance, behind an API key
+
+**Decision.** The whole system (PostgreSQL, Redis, server, worker) runs as four containers with Docker Compose. The deployment is a single EC2 instance running the same compose file. The server requires an `x-api-key` header on `/traces`.
+
+**Why.**
+- *Compose:* one command starts everything, so anyone can run the project, and the laptop setup matches the cloud one. Containers find each other by service name through environment variables, and secrets are passed from `.env`, never baked into an image.
+- *One instance:* the project is a small demo. Splitting it across managed services (a managed database, a queue service, containers on a cluster) would cost more and add setup without teaching anything new here.
+- *API key:* once the server is on the public internet, anyone could read traces or post fake ones. A shared key checked by a FastAPI dependency stops that with very little code. The key is compared with `secrets.compare_digest`, and if no key is configured the check is skipped so local development and tests stay simple.
+
+**Tradeoffs.**
+- A single instance has no redundancy: if it goes down, everything does.
+- The deployed server uses HTTP, so the key travels unencrypted until HTTPS is added.
+- One shared key cannot be revoked per user.
+- The SSH firewall rule allows one IP address only. SSH and the key file are the only way in.
+
+**What I would change at scale.** Move PostgreSQL to a managed database, put the server behind a load balancer with HTTPS, and use per-user keys or tokens.
