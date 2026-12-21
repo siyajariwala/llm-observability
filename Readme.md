@@ -9,7 +9,7 @@ latency, token usage) so teams can see how their AI features perform in producti
 > it in PostgreSQL. If the call has a source document, the server queues it and
 > a background worker uses an LLM judge to check whether the answer is supported
 > by that document, then saves the verdict. Covered by automated tests (except
-> the worker and checker). Not built yet: dashboard.
+> the worker and checker). Runs with one command via Docker Compose. Not built yet: dashboard.
 
 ## The problem
 Teams ship LLM features but can't see what happens after launch: slow
@@ -25,12 +25,32 @@ your app + @watch  ->  FastAPI server  ->  PostgreSQL
                                                   |
                                                   +-> verdict saved to PostgreSQL
 ```
-Planned: dashboard.
+Planned: Docker Compose runs all four pieces (PostgreSQL, Redis, server, worker) as separate containers. Planned: dashboard.
 
 
 ## Run it
-Requires Python 3.9+, a running PostgreSQL, a running Redis, and a Groq API key.
+### Quick start (Docker)
 
+Requires Docker Desktop and a Groq API key.
+
+1. Create a `.env` file in the project root:
+
+        GROQ_API_KEY=your_key_here
+
+2. Start everything (PostgreSQL, Redis, server, worker) with one command:
+
+        docker compose up --build
+
+3. In another terminal, send a test trace from the example chatbot (needs the venv from the manual setup below):
+
+        python3 sdk/chatbot.py
+
+4. Open http://127.0.0.1:8000/traces. The trace gets a `check_verdict` a second or two later.
+
+Stop with `docker compose down`. Your data is kept in a Docker volume.
+
+### Manual setup (without Docker)
+Requires Python 3.9+, a running PostgreSQL, a running Redis, and a Groq API key.
 1. Create the database, and install and start Redis (macOS):
    ```
    createdb llm_observability
@@ -68,9 +88,9 @@ fields, wrong types); the `watch` decorator builds the right trace and returns
 the original response untouched; the SDK doesn't crash when the server is down;
 cost is calculated correctly for known models and left empty (not guessed) for
 unknown ones. Server tests use a separate database so real traces are never
-touched.
+touched. The worker saves the checker's verdict, skips traces with no source document, and ignores a job whose trace is missing. The checker's verdict parsing is tested, and so is the checker with a fake model client.
 
-Not covered: real Groq calls from the checker, slow (not just dead) servers, and concurrent requests.
+Not covered: real Groq calls from the checker, the Docker setup (checked by hand, not by automated tests), slow (not just dead) servers, and concurrent requests.
 
 
 ## Known limitations
