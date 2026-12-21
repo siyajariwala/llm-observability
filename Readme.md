@@ -75,6 +75,11 @@ Requires Python 3.9+, a running PostgreSQL, a running Redis, and a Groq API key.
 5. View stored traces at http://127.0.0.1:8000/traces. Traces with a source
    document get a `check_verdict` (`supported`, `unsupported` or `unclear`) a
    second or two after they arrive.
+   
+## Live demo
+The project is deployed on a single AWS EC2 instance (Ubuntu, `t3.small`) using the same `docker compose` setup as above. The firewall only allows SSH from one address and port 8000 from the internet.
+
+`GET /traces` and `POST /traces` require an `x-api-key` header. Set `WATCH_SERVER_URL` and `WATCH_API_KEY` in your `.env` to send traces from the SDK to a deployed server. The server reads its own key from `API_KEY`. If `API_KEY` is not set, the check is skipped (handy for local development).
 
 ## Tests
 ```
@@ -109,6 +114,11 @@ Not covered: real Groq calls from the checker, the Docker setup (checked by hand
 - `watch` builds the trace outside the error handling. If a provider response has
   no usage data (for example a streaming or failed call), it would raise an error
   in the host app. Only a dead or slow server is handled safely today.
+- The deployed server uses plain HTTP, so the API key is sent unencrypted. HTTPS needs a domain name and a certificate, which isn't set up yet.
+- There is one shared API key. It can't be limited per user or revoked for one user without changing it for everyone.
+- A wrong or missing key on the SDK side is not reported to the host app: the server answers with an error and the SDK drops that trace silently.
+- The server's address changes if the instance is stopped and started, because there is no fixed (Elastic) IP yet.
+- The SSH firewall rule allows only one IP address, so connecting from a different network means updating the rule.
 
   ## Design Decision
   See [DECISIONS.md](DECISIONS.md).
