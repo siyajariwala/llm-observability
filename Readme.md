@@ -5,11 +5,11 @@ latency, token usage) so teams can see how their AI features perform in producti
 
 > **Status: early development.** Working end to end: an SDK decorator records
 > each LLM call (prompt, source document, response, model, latency, token
-> usage), sends it to a FastAPI server, and the server calculates the cost and
-> stores everything in PostgreSQL. Covered by automated tests. In progress: an
-> LLM-as-judge checker (`server/checker.py`) that tests whether an answer is
-> supported by its source document; it works as a standalone function but isn't
-> run on traces automatically yet. Not built yet: background queue, dashboard.
+> usage) and sends it to a FastAPI server, which calculates the cost and stores
+> it in PostgreSQL. If the call has a source document, the server queues it and
+> a background worker uses an LLM judge to check whether the answer is supported
+> by that document, then saves the verdict. Covered by automated tests (except
+> the worker and checker). Not built yet: dashboard.
 
 ## The problem
 Teams ship LLM features but can't see what happens after launch: slow
@@ -18,20 +18,23 @@ a small version of tools like Langfuse and LangSmith, built to learn how
 they work inside.
 
 ## Architecture
-Working now:
-
 ```
 your app + @watch  ->  FastAPI server  ->  PostgreSQL
+                            |
+                            +-> Redis queue -> worker -> checker (LLM judge)
+                                                  |
+                                                  +-> verdict saved to PostgreSQL
 ```
+Planned: dashboard.
 
-Planned: Redis queue + worker (hallucination checks), dashboard.
 
 ## Run it
-Requires Python 3.9+, a running PostgreSQL, and a Groq API key.
+Requires Python 3.9+, a running PostgreSQL, a running Redis, and a Groq API key.
 
-1. Create the database:
+1. Create the database, and install and start Redis (macOS):
    ```
    createdb llm_observability
+   brew install redis && brew services start redis
    ```
 2. Create a virtual environment and install dependencies:
    ```
@@ -43,15 +46,16 @@ Requires Python 3.9+, a running PostgreSQL, and a Groq API key.
    ```
    GROQ_API_KEY=your_key_here
    ```
-4. Start the server:
+4. Open three terminals, each with the venv active (`source venv/bin/activate`),
+   and run one command in each:
    ```
-   uvicorn server.main:app --reload
+   uvicorn server.main:app --reload     # terminal 1: server
+   python3 -m worker.worker             # terminal 2: worker
+   python3 sdk/chatbot.py               # terminal 3: sends a trace
    ```
-5. In a second terminal (with the venv active), run the test chatbot:
-   ```
-   python3 sdk/chatbot.py
-   ```
-6. View stored traces at http://127.0.0.1:8000/traces
+5. View stored traces at http://127.0.0.1:8000/traces. Traces with a source
+   document get a `check_verdict` (`supported`, `unsupported` or `unclear`) a
+   second or two after they arrive.
 
 ## Tests
 ```
@@ -61,10 +65,13 @@ pytest
 
 Covered: the server accepts valid traces and rejects invalid ones (missing
 fields, wrong types); the `watch` decorator builds the right trace and returns
-the original response untouched; the SDK doesn't crash when the server is down.
-Server tests use a separate database so real traces are never touched; cost is calculated correctly for known models, and left empty (not guessed) for unknown ones.
+the original response untouched; the SDK doesn't crash when the server is down;
+cost is calculated correctly for known models and left empty (not guessed) for
+unknown ones. Server tests use a separate database so real traces are never
+touched.
 
-Not covered: real Groq calls, slow (not just dead) servers, and concurrent requests.
+Not covered: the worker, the answer checker (it makes real Groq calls), slow
+(not just dead) servers, and concurrent requests.
 
 ## Known limitations
 - The server opens a new database connection per request (no connection pool yet).
@@ -74,6 +81,9 @@ Not covered: real Groq calls, slow (not just dead) servers, and concurrent reque
   `question` argument.
 - Prices are hardcoded in `server/pricing.py`, so a price change means editing
   the file. Old traces keep the cost from when they were saved.
-- The answer checker uses the same model as the test chatbot as its judge, was
-  tried on only a few hand-written examples, and can give different verdicts on
-  different runs.
+- The answer checker uses the same model as the test chatbot, was tried on only
+  a few hand-written examples, and can give different verdicts on different runs.
+- A failed check (for example, Groq is down) is dropped with no retry.
+- If the worker isn't running, traces wait unchecked in the queue. Redis keeps
+  jobs in memory, so a Redis crash loses queued jobs (the traces themselves stay
+  safe in PostgreSQL).
