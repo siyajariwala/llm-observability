@@ -8,8 +8,7 @@ latency, token usage) so teams can see how their AI features perform in producti
 > usage) and sends it to a FastAPI server, which calculates the cost and stores
 > it in PostgreSQL. If the call has a source document, the server queues it and
 > a background worker uses an LLM judge to check whether the answer is supported
-> by that document, then saves the verdict. Covered by automated tests (except
-> the worker and checker). Runs with one command via Docker Compose. Not built yet: dashboard.
+> by that document, then saves the verdict. Covered by automated tests (except real Groq calls and the Docker setup).
 
 ## The problem
 Teams ship LLM features but can't see what happens after launch: slow
@@ -25,7 +24,7 @@ your app + @watch  ->  FastAPI server  ->  PostgreSQL
                                                   |
                                                   +-> verdict saved to PostgreSQL
 ```
-Planned: Docker Compose runs all four pieces (PostgreSQL, Redis, server, worker) as separate containers. Planned: dashboard.
+Docker Compose runs all four pieces (PostgreSQL, Redis, server, worker) as separate containers. Planned: dashboard.
 
 
 ## Run it
