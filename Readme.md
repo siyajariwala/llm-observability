@@ -87,6 +87,9 @@ Not covered: the worker, the answer checker (it makes real Groq calls), slow
 - If the worker isn't running, traces wait unchecked in the queue. Redis keeps
   jobs in memory, so a Redis crash loses queued jobs (the traces themselves stay
   safe in PostgreSQL).
+- `watch` builds the trace outside the error handling. If a provider response has
+  no usage data (for example a streaming or failed call), it would raise an error
+  in the host app. Only a dead or slow server is handled safely today.
 
   ## Design Decision
   See [DECISIONS.md](DECISIONS.md).
