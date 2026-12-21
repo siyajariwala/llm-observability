@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, Header, HTTPException
+import secrets
 from pydantic import BaseModel
 import os
 import psycopg
@@ -13,7 +14,15 @@ app = FastAPI()
 redis_client = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
 # Redis queue name for checking jobs
 CHECK_QUEUE = "check_jobs"
-
+def require_api_key(x_api_key: Optional[str] = Header(default=None)):
+    """Reject requests without the right key. If API_KEY isn't set, skip the check."""
+    expected = os.getenv("API_KEY")
+    if not expected:
+        return
+    if x_api_key is None or not secrets.compare_digest(
+        x_api_key.encode(), expected.encode()
+    ):
+        raise HTTPException(status_code=401, detail="invalid or missing API key")
 
 class Trace(BaseModel):
     prompt: str
@@ -58,7 +67,7 @@ def init_db():
 
 init_db()
 
-@app.post("/traces")
+@app.post("/traces", dependencies=[Depends(require_api_key)])
 def receive_trace(trace: Trace):
     cost = compute_cost(trace.model, trace.tokens_in, trace.tokens_out)
     with psycopg.connect(DATABASE_URL) as conn:
@@ -80,8 +89,7 @@ def receive_trace(trace: Trace):
             pass  # trace is already saved; a missed check is better than a lost trace
     return {"status": "saved", "id": trace_id}
 
-
-@app.get("/traces")
+@app.get("/traces", dependencies=[Depends(require_api_key)])
 def list_traces():
     with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
         rows = conn.execute(

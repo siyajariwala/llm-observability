@@ -1,12 +1,17 @@
+import os
 import time
 import requests
 
-SERVER_URL = "http://127.0.0.1:8000/traces"
+SERVER_URL = os.getenv("WATCH_SERVER_URL", "http://127.0.0.1:8000/traces")
 
 
 def send_trace(trace):
+    headers = {}
+    api_key = os.getenv("WATCH_API_KEY")
+    if api_key:
+        headers["x-api-key"] = api_key
     try:
-        requests.post(SERVER_URL, json=trace, timeout=2)
+        requests.post(SERVER_URL, json=trace, headers=headers, timeout=2)
     except requests.exceptions.RequestException:
         print("[watch] could not send trace, continuing")
 
