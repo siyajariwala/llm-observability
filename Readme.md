@@ -87,3 +87,6 @@ Not covered: the worker, the answer checker (it makes real Groq calls), slow
 - If the worker isn't running, traces wait unchecked in the queue. Redis keeps
   jobs in memory, so a Redis crash loses queued jobs (the traces themselves stay
   safe in PostgreSQL).
+
+  ## Design Decision
+  See [DECISIONS.md](DECISIONS.md).
