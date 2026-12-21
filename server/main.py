@@ -4,6 +4,7 @@ import os
 import psycopg
 from psycopg.rows import dict_row
 from server.pricing import compute_cost
+from typing import Optional
 
 DATABASE_URL = os.getenv("DATABASE_URL", "dbname=llm_observability")
 app = FastAPI()
@@ -12,6 +13,7 @@ app = FastAPI()
 
 class Trace(BaseModel):
     prompt: str
+    context: Optional[str] = None
     response: str
     model: str
     latency_s: float
@@ -37,6 +39,10 @@ def init_db():
         conn.execute(
             "ALTER TABLE traces ADD COLUMN IF NOT EXISTS cost_usd DOUBLE PRECISION"
         )
+        # Add the context column if it doesn't exist
+        conn.execute(
+            "ALTER TABLE traces ADD COLUMN IF NOT EXISTS context TEXT"
+        )
 
 
 init_db()
@@ -47,10 +53,10 @@ def receive_trace(trace: Trace):
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute(
             """
-            INSERT INTO traces (prompt, response, model, latency_s, tokens_in, tokens_out, cost_usd)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO traces (prompt, context, response, model, latency_s, tokens_in, tokens_out, cost_usd)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """,
-            (trace.prompt, trace.response, trace.model,
+            (trace.prompt, trace.context, trace.response, trace.model,
              trace.latency_s, trace.tokens_in, trace.tokens_out, cost),
         )
     return {"status": "saved"}

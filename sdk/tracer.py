@@ -11,12 +11,13 @@ def send_trace(trace):
         print("[watch] could not send trace, continuing")
 
 def watch(func):
-    def wrapper(question):
+    def wrapper(question, context=None):
         start = time.time()
-        response = func(question)
+        response = func(question,context)
         latency = time.time() - start
         trace = {
             "prompt": question,
+            "context": context,
             "response": response.choices[0].message.content,
             "model": response.model,
             "latency_s": round(latency, 3),

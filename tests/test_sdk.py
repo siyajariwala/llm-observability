@@ -16,7 +16,7 @@ def test_watch_builds_trace_and_returns_response(monkeypatch):
     monkeypatch.setattr(tracer, "send_trace", sent.append)  # capture instead of sending
 
     @tracer.watch
-    def fake_call(question):
+    def fake_call(question, context=None):
         return make_fake_response()
 
     result = fake_call("Say hi")
