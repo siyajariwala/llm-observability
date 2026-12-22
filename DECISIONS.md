@@ -92,3 +92,21 @@ unchecked. Redis holds jobs in memory, so a Redis crash loses queued jobs.
 - The SSH firewall rule allows one IP address only. SSH and the key file are the only way in.
 
 **What I would change at scale.** Move PostgreSQL to a managed database, put the server behind a load balancer with HTTPS, and use per-user keys or tokens.
+
+## 7. Measure the checker with a labeled set, and give it the question
+
+**Decision.** I evaluate the answer checker on a hand-labeled set of examples (`eval/dataset.json`), run by `eval/run_eval.py`, and the checker receives the user's question along with the policy and the answer.
+
+**Why.**
+- *Measure it:* before this, "the checker works" meant two examples. A labeled set turns that into a number, and shows where it fails. I kept the first score (22/25) as a baseline, so a change can be shown to help or not.
+- *Read the reasons:* when examples missed, I read the checker's own explanation instead of guessing at prompt wording. It showed the real problem: honest "I don't know" answers were judged without knowing the question, so the checker couldn't tell whether the topic was in the policy.
+- *Give it the question:* the SDK already records the question on every trace, so passing it costs nothing, and it fixed the failure. A prompt rule alone only half-fixed it (23/25).
+- *Guard cases:* I added examples where the chatbot wrongly says "the policy doesn't cover that" when it does, so the fix couldn't just turn every refusal into a pass.
+
+**Tradeoffs.**
+- The set is small and I wrote it myself. Some examples were written after I knew the failure, so they test the fix but don't prove the checker handles refusals in general.
+- One short policy and one model, and the same kind of model judges and answers.
+- The judge is an LLM, so results can differ between runs. I plan to report a range across repeated runs.
+- Groq's free plan limits requests per day, so the evaluation script saves progress after each example and stops cleanly at the limit.
+
+**What I would change next.** A larger set built from real chatbot answers on several documents, a stronger or different judge model than the one that writes the answers, and a regular re-run when the checker prompt changes.
