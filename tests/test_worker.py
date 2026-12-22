@@ -28,16 +28,33 @@ def get_check(trace_id):
 
 def test_worker_saves_verdict(monkeypatch):
     monkeypatch.setattr(
-        w, "check_answer", lambda c, r: {"verdict": "unsupported", "reason": "nope"}
+        w,
+        "check_answer",
+        lambda c, r, question=None: {"verdict": "unsupported", "reason": "nope"},
     )
     trace_id = insert_trace("some policy")
     w.process(trace_id)
     assert get_check(trace_id) == ("unsupported", "nope")
 
 
+def test_worker_passes_question_to_checker(monkeypatch):
+    seen = {}
+
+    def fake_check(context, response, question=None):
+        seen["question"] = question
+        return {"verdict": "supported", "reason": "ok"}
+
+    monkeypatch.setattr(w, "check_answer", fake_check)
+    trace_id = insert_trace("some policy")
+    w.process(trace_id)
+    assert seen["question"] == "q"   # insert_trace stores the question as 'q'
+
+
 def test_worker_skips_trace_without_context(monkeypatch):
     calls = []
-    monkeypatch.setattr(w, "check_answer", lambda c, r: calls.append(1))
+    monkeypatch.setattr(
+        w, "check_answer", lambda c, r, question=None: calls.append(1)
+    )
     trace_id = insert_trace(None)
     w.process(trace_id)
     assert calls == []                          # the checker was never called
@@ -45,5 +62,5 @@ def test_worker_skips_trace_without_context(monkeypatch):
 
 
 def test_worker_ignores_missing_trace(monkeypatch):
-    monkeypatch.setattr(w, "check_answer", lambda c, r: None)
+    monkeypatch.setattr(w, "check_answer", lambda c, r, question=None: None)
     w.process(999999)  # passes if it doesn't raise

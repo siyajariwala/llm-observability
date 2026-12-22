@@ -14,15 +14,15 @@ CHECK_QUEUE = "check_jobs"
 def process(trace_id):
     with psycopg.connect(DATABASE_URL) as conn:
         row = conn.execute(
-            "SELECT context, response FROM traces WHERE id = %s", (trace_id,)
+            "SELECT context, response, prompt FROM traces WHERE id = %s", (trace_id,)
         ).fetchone()
 
     if row is None or not row[0]:
         print("trace", trace_id, "not found or has no context, skipping")
         return
 
-    context, response = row
-    result = check_answer(context, response)
+    context, response, question = row
+    result = check_answer(context, response, question=question)
 
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute(
