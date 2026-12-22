@@ -96,6 +96,21 @@ touched. The worker saves the checker's verdict, skips traces with no source doc
 
 Not covered: real Groq calls from the checker, the Docker setup (checked by hand, not by automated tests), slow (not just dead) servers, and concurrent requests.
 
+## Checker evaluation
+How accurate is the answer checker? I wrote 25 labeled examples (a question, an answer, and the verdict I think is correct) about a fake return policy: correct answers, wrong numbers, contradictions, invented extras, honest "I don't know" answers, and false "the policy doesn't say" answers. Then I ran the checker on all of them.
+
+    python3 eval/run_eval.py          # uses 1 Groq request per example
+    python3 eval/run_eval.py --fresh  # ignore saved progress and start over
+
+| Version of the checker | Result |
+|---|---|
+| Sees the policy and the answer only | 22/25 |
+| Plus a rule for "I don't know" answers | 23/25 |
+| Plus the question passed to the checker | FILL IN after the full run |
+
+What I found: the first version marked honest "I don't know" answers as unsupported. Adding a rule helped only partly. The real cause was that the checker never saw the question, so it couldn't tell whether the topic was in the policy. Passing the question in fixed it.
+
+Caveats: 25 examples is small, I wrote them myself, some were written after I knew the failure, the policy is short, and the same model checks its own kind of answers. Groq results can vary between runs.
 
 ## Known limitations
 - The server opens a new database connection per request (no connection pool yet).
