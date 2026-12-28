@@ -110,3 +110,24 @@ unchecked. Redis holds jobs in memory, so a Redis crash loses queued jobs.
 - Groq's free plan limits requests per day, so the evaluation script saves progress after each example and stops cleanly at the limit.
 
 **What I would change next.** A larger set built from real chatbot answers on several documents, a stronger or different judge model than the one that writes the answers, and a regular re-run when the checker prompt changes.
+
+## 8. Dashboard: Next.js on Vercel, backend on AWS, API key kept server-side
+
+**Decision:** The dashboard is a Next.js app deployed on Vercel. It reads traces from the FastAPI server on AWS. The page fetches data in server components, so the API key lives only in server-side environment variables.
+
+**Why**
+- **Key stays secret.** If the browser called the API directly, the key would have to ship inside the page and anyone could copy it. With server components, the browser only receives rendered HTML.
+- **Right tool for each half.** The backend needs long-running processes (API, worker, Postgres, Redis), which suits a VM. The frontend is a stateless app that Vercel builds and deploys on every `git push`.
+- **Less setup.** Hosting the dashboard on EC2 too would mean installing Node, running a second process, and opening another port. For a frontend that adds work and no benefit.
+
+**Alternatives considered**
+- *Dashboard on the same EC2 machine:* one place to deploy, but more manual setup and more to maintain.
+- *Browser calls the API directly:* simpler code, but it exposes the API key.
+
+**Tradeoffs and limitations**
+- The dashboard has no login, so anyone with the link can read the traces. That's why the public demo only holds sample data.
+- The server address uses plain HTTP, so traffic between Vercel and AWS is not encrypted. HTTPS would need a domain name and a certificate.
+- The detail page finds a trace inside the latest 100 instead of calling a "get one trace" endpoint.
+- Times are shown in UTC so everyone sees the same value, whatever the visitor's timezone.
+
+**Demo data:** The live demo uses 12 generated traces plus 2 real ones, and the README says so. I did this because the real database only had a couple of rows, and a dashboard with two rows shows nothing about how it behaves with real volume.
