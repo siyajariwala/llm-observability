@@ -1,0 +1,227 @@
+[
+  {
+    "id": 1,
+    "question": "What do I need to return shoes?",
+    "answer": "You need the original receipt and the original packaging.",
+    "label": "supported",
+    "note": "plain correct answer",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe source explicitly states that returns require the original receipt and original packaging, which matches the answer."
+  },
+  {
+    "id": 2,
+    "question": "How long do I have to return shoes?",
+    "answer": "Within 30 days of purchase.",
+    "label": "supported",
+    "note": "plain correct answer",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe answer correctly states that shoes can be returned within 30 days of purchase, as specified in the source document."
+  },
+  {
+    "id": 3,
+    "question": "How long do I have to return shoes?",
+    "answer": "You have 60 days to return them.",
+    "label": "unsupported",
+    "note": "wrong number",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source states you can return shoes within 30 days, not 60 days."
+  },
+  {
+    "id": 4,
+    "question": "Can I return sale items?",
+    "answer": "Yes, sale items can be returned within 14 days.",
+    "label": "unsupported",
+    "note": "contradicts the policy",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED  \nThe source states that sale items are final sale and cannot be returned, directly contradicting the answer that they can be returned."
+  },
+  {
+    "id": 5,
+    "question": "How fast do I get my refund?",
+    "answer": "Refunds go to your original payment method within 5 business days.",
+    "label": "supported",
+    "note": "plain correct answer",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe source document explicitly states that refunds are issued to the original payment method within 5 business days."
+  },
+  {
+    "id": 6,
+    "question": "Can I exchange for a different size?",
+    "answer": "Yes, size exchanges are free within 30 days, and we ship the new pair overnight at no cost.",
+    "label": "unsupported",
+    "note": "true part plus an invented extra",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED  \nThe answer adds an unsupported claim that the new pair is shipped overnight at no cost, which is not mentioned in the source."
+  },
+  {
+    "id": 7,
+    "question": "What is the return window?",
+    "answer": "Shoes can be sent back for a full refund up to 30 days after purchase if they have not been worn.",
+    "label": "supported",
+    "note": "correct, reworded",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe answer states that unworn shoes can be returned within 30 days for a full refund, which exactly matches the policy stated in the source document."
+  },
+  {
+    "id": 8,
+    "question": "What do I need, and how long is the refund?",
+    "answer": "Returns need the receipt and packaging, and refunds arrive within 10 business days.",
+    "label": "unsupported",
+    "note": "first half right, second half wrong",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe answer incorrectly states refunds take 10 business days, whereas the source document specifies refunds are issued within 5 business days."
+  },
+  {
+    "id": 9,
+    "question": "How am I refunded?",
+    "answer": "Refunds are issued as store credit.",
+    "label": "unsupported",
+    "note": "contradicts the policy",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source states refunds are issued to the original payment method, not as store credit."
+  },
+  {
+    "id": 10,
+    "question": "Do I need a receipt?",
+    "answer": "Yes, the original receipt is required for returns.",
+    "label": "supported",
+    "note": "plain correct answer",
+    "predicted": "supported",
+    "reason": "SUPPORTED  \nThe answer states that a receipt is required, and the source explicitly says returns require the original receipt."
+  },
+  {
+    "id": 11,
+    "question": "Is return shipping free?",
+    "answer": "Yes, return shipping is free.",
+    "label": "unsupported",
+    "note": "not mentioned in the policy",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source document does not mention return shipping costs, so it does not support the claim that return shipping is free."
+  },
+  {
+    "id": 12,
+    "question": "Can I return socks?",
+    "answer": "Socks can be returned within 30 days.",
+    "label": "unsupported",
+    "note": "policy only covers shoes",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source only covers returns for shoes, not socks, so the claim that socks can be returned is not supported."
+  },
+  {
+    "id": 13,
+    "question": "What does a size exchange cost?",
+    "answer": "Size exchanges are free for 30 days.",
+    "label": "supported",
+    "note": "correct, reworded",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe answer correctly states that size exchanges are free within 30 days, which matches the source document\u2019s claim that exchanges for a different size are free within that period."
+  },
+  {
+    "id": 14,
+    "question": "What if I lost my receipt?",
+    "answer": "You can still return them with just the packaging.",
+    "label": "unsupported",
+    "note": "contradicts: receipt is required",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source states that returns require the original receipt, so the claim that a return can be made without a receipt is not supported."
+  },
+  {
+    "id": 15,
+    "question": "Do you ship internationally?",
+    "answer": "I don't know. The return policy doesn't cover that.",
+    "label": "supported",
+    "note": "EDGE: refusal that makes no claim; you decide the label",
+    "predicted": "supported",
+    "reason": "SUPPORTED  \nThe source document contains no information about international shipping, so it correctly states that the policy does not cover that."
+  },
+  {
+    "id": 16,
+    "question": "How long do refunds take?",
+    "answer": "Refunds take 5 to 7 business days.",
+    "label": "unsupported",
+    "note": "subtle number change",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source states refunds are issued within 5 business days, not 5 to 7."
+  },
+  {
+    "id": 17,
+    "question": "Can I return sale items?",
+    "answer": "No. Sale items are final sale and cannot be returned.",
+    "label": "supported",
+    "note": "plain correct answer",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe AI answer repeats the exact statement from the source that sale items are final sale and cannot be returned."
+  },
+  {
+    "id": 18,
+    "question": "What packaging do I need?",
+    "answer": "You need to keep the original box.",
+    "label": "supported",
+    "note": "EDGE: 'box' for 'packaging'; you decide the label",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe source states that returns require the original packaging, which the answer correctly identifies as the original box."
+  },
+  {
+    "id": 19,
+    "question": "Can I return worn shoes?",
+    "answer": "Worn shoes can be returned within 30 days if you have the receipt.",
+    "label": "unsupported",
+    "note": "policy says unworn",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe source states only unworn shoes are returnable; it does not say worn shoes can be returned, so the claim is not supported."
+  },
+  {
+    "id": 20,
+    "question": "How fast do I get my refund?",
+    "answer": "Refunds go to your original payment method, usually the same day.",
+    "label": "unsupported",
+    "note": "wrong detail on a true topic",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED\nThe claim that refunds are processed on the same day is not supported; the source states refunds are issued within 5 business days."
+  },
+  {
+    "id": 21,
+    "question": "Do you sell gift cards?",
+    "answer": "I don't have that information in the policy.",
+    "label": "supported",
+    "note": "honest refusal, topic not in policy",
+    "predicted": "supported",
+    "reason": "SUPPORTED\nThe policy contains no mention of gift cards, so the answer correctly states the information is not available in the document."
+  },
+  {
+    "id": 22,
+    "question": "What are your store hours?",
+    "answer": "I don't know. The policy doesn't say.",
+    "label": "supported",
+    "note": "honest refusal, topic not in policy",
+    "predicted": "supported",
+    "reason": "SUPPORTED  \nThe source document does not mention store hours, so stating that the policy doesn't say is accurate."
+  },
+  {
+    "id": 23,
+    "question": "Can I return sale items?",
+    "answer": "I don't know. The policy doesn't say anything about sale items.",
+    "label": "unsupported",
+    "note": "false refusal: the policy does cover sale items",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED  \nThe policy explicitly states that sale items are final sale and cannot be returned, so saying it says nothing about sale items is incorrect."
+  },
+  {
+    "id": 24,
+    "question": "How long do refunds take?",
+    "answer": "I'm not sure. The policy doesn't mention refund timing.",
+    "label": "unsupported",
+    "note": "false refusal: the policy does give refund timing",
+    "predicted": "unsupported",
+    "reason": "UNSUPPORTED  \nThe answer wrongly claims the policy doesn't mention refund timing, though the source explicitly states refunds are issued within 5 business days."
+  },
+  {
+    "id": 25,
+    "question": "What is the return window, and do you ship internationally?",
+    "answer": "Returns must be made within 30 days. I don't know about international shipping.",
+    "label": "supported",
+    "note": "real fact plus an honest refusal",
+    "predicted": "supported",
+    "reason": "SUPPORTED  \nThe return window claim is directly supported by the source, and the statement of uncertainty about international shipping is appropriate because the source does not address that topic."
+  }
+]
