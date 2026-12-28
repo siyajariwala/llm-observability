@@ -81,6 +81,51 @@ The project is deployed on a single AWS EC2 instance (Ubuntu, `t3.small`) using 
 
 `GET /traces` and `POST /traces` require an `x-api-key` header. Set `WATCH_SERVER_URL` and `WATCH_API_KEY` in your `.env` to send traces from the SDK to a deployed server. The server reads its own key from `API_KEY`. If `API_KEY` is not set, the check is skipped (handy for local development).
 
+## Dashboard
+
+A Next.js dashboard for browsing traces, costs and checker verdicts.
+
+**Live:** https://llm-observability-one.vercel.app/
+
+> The live demo shows **sample data**: 12 generated traces plus 2 real ones. It's not production traffic.
+
+![Dashboard](docs/dashboard.png)
+
+Click any trace to see why it was flagged: the checker's reason, the question, the answer and the source document.
+
+![Trace detail](docs/trace-detail.png)
+
+### What it shows
+- Summary cards: trace count, total cost, average latency, and the share of checked answers flagged as unsupported
+- A table of the latest 100 traces with a colored verdict badge
+- A detail page per trace with the verdict, the judge's reason, the answer and the source document
+- A friendly error state with a "Try again" button when the trace server is unreachable
+
+### How it's built
+- The dashboard runs on **Vercel**, and the backend (API, worker, Postgres, Redis) runs on **AWS EC2**. I split them on purpose: the frontend is easy to host on Vercel, and the backend needs long-running processes.
+- Pages are Next.js **server components**. The server fetches traces using the API key, so the key stays in server-side environment variables and never reaches the browser.
+
+### Run it locally
+```bash
+cd dashboard
+npm install
+```
+
+Create `dashboard/.env.local`:
+
+```
+TRACES_URL=http://127.0.0.1:8000/traces
+TRACES_API_KEY=your-api-key
+```
+
+Then `npm run dev` and open http://localhost:3000. To fill it with sample data, run `python3 scripts/seed_traces.py` (local database only).
+
+### Dashboard limitations
+- No login: anyone with the link can see the traces, so only sample data goes on the public demo.
+- The detail page looks up a trace inside the latest 100 instead of using a "get one trace" endpoint.
+- Times are shown in UTC.
+- The server address is plain HTTP (see the main limitations list).
+
 ## Tests
 ```
 createdb llm_observability_test
