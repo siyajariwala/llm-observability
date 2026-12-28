@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-
+import Link from "next/link";
 type Trace = {
   id: number;
   created_at: string;
@@ -89,9 +89,11 @@ async function Dashboard() {
                 <td className="whitespace-nowrap p-3">
                   {new Date(t.created_at).toLocaleString()}
                 </td>
-                <td className="max-w-xs truncate p-3" title={t.prompt}>
-                  {t.prompt}
-                </td>
+               <td className="max-w-xs truncate p-3" title={t.prompt}>
+               <Link href={`/traces/${t.id}`} className="hover:underline">
+              {t.prompt}
+            </Link>
+            </td>
                 <td className="p-3">{t.model}</td>
                 <td className="p-3 text-right">
                   {t.tokens_in} / {t.tokens_out}
