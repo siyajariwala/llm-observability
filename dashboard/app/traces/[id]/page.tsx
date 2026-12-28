@@ -55,7 +55,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <p className="mb-6 text-sm text-gray-500">
-        {new Date(t.created_at).toLocaleString()} · {t.model} · {t.latency_s.toFixed(2)}s ·{" "}
+        {new Date(t.created_at).toLocaleString("en-US", { timeZone: "UTC" })} UTC · {t.model} · {t.latency_s.toFixed(2)}s ·{" "}
         {t.tokens_in}/{t.tokens_out} tokens ·{" "}
         {t.cost_usd === null ? "no cost" : `$${t.cost_usd.toFixed(5)}`}
       </p>

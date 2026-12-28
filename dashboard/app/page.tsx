@@ -87,7 +87,7 @@ async function Dashboard() {
             {traces.map((t) => (
               <tr key={t.id} className="border-b border-gray-300/20">
                 <td className="whitespace-nowrap p-3">
-                  {new Date(t.created_at).toLocaleString()}
+                  {new Date(t.created_at).toLocaleString("en-US", { timeZone: "UTC" })} UTC · {t.model}
                 </td>
                <td className="max-w-xs truncate p-3" title={t.prompt}>
                <Link href={`/traces/${t.id}`} className="hover:underline">
